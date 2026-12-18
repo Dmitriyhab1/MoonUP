@@ -1,1 +1,332 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MoonUp — демо</title>
+<meta name="claude:search" content="Демо мини-приложения MoonUp в духе Telegram Mini App. Игры с шансами и множителями на виртуальные подарки и лунные монеты: апгрейд подарков, коровка на дороге, лунный переход, бесплатный кейс. Реальных денег нет, ничего нельзя купить или вывести. Яркий космический интерфейс с фиолетовыми и золотыми акцентами.">
+<style>
+:root{--bg:#0f0c2e;--card:#1c1850;--line:#3a35847a;--ink:#f6f4ff;--dim:#a8a4de;--acc:#7b61ff;--gold:#ffd166;--bad:#ff5d73;--ok:#4be3a0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#0f0c2e}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:radial-gradient(120% 60% at 50% 0,#2b1f7a 0,#0f0c2e 60%) fixed;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.app{max-width:480px;margin:0 auto;padding:14px 14px 100px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.logo{font-weight:900;font-size:26px;letter-spacing:-.5px}.logo b{color:var(--gold);text-shadow:0 0 14px #ffd16688}
+.bal{background:linear-gradient(135deg,#2b2580,#1c1850);border:1px solid var(--line);border-radius:22px;padding:8px 14px;font-weight:800;box-shadow:0 0 18px #7b61ff44}
+.demo{font-size:12px;color:var(--dim);margin:0 0 12px}
+.banner{border-radius:22px;padding:18px;background:linear-gradient(120deg,#6b3dff,#ff5db1 60%,#ffb347);margin-bottom:14px;box-shadow:0 10px 30px #7b61ff55;display:flex;align-items:center;justify-content:space-between;overflow:hidden}
+.banner h2{margin:0 0 4px;font-size:23px}.banner p{margin:0;font-size:14px;opacity:.92}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.game{border-radius:22px;padding:14px;min-height:170px;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer;position:relative;overflow:hidden;font-weight:900;font-size:20px;box-shadow:0 8px 22px #0006;border:1px solid #ffffff22;transition:transform .15s}
+.game:active{transform:scale(.97)}
+.game small{font-weight:600;color:#ffffffc8;font-size:12px;margin-top:2px}
+.game .art{position:absolute;top:8px;left:0;right:0;text-align:center;font-size:64px;filter:drop-shadow(0 6px 10px #0008)}
+.g1{background:linear-gradient(160deg,#ff9a3c,#b3261e 60%,#3b0d2a)}.g2{background:linear-gradient(160deg,#4cc9f0,#2563eb 55%,#1b1a5a)}.g3{background:linear-gradient(160deg,#c084fc,#6d28d9 55%,#1f1457)}.g4{background:linear-gradient(160deg,#34d399,#0f766e 55%,#10264a)}
+h3{margin:0 0 12px;font-size:21px}
+.panel{background:linear-gradient(180deg,#221d63,#1a1648);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:12px}
+.back{background:none;border:0;color:var(--dim);font-size:15px;padding:0 0 10px;cursor:pointer}
+button.main{width:100%;border:0;border-radius:18px;padding:16px;font-size:18px;font-weight:900;color:#fff;background:linear-gradient(90deg,#4f6bff,#9b5cff);cursor:pointer;box-shadow:0 6px 20px #7b61ff88}
+button.main.gold{background:linear-gradient(90deg,#ffb347,#ffd166);color:#3a2300;box-shadow:0 6px 20px #ffb34788}
+button.main:disabled{opacity:.45;box-shadow:none}
+.btns{display:flex;gap:10px}
+.chips{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}.chip{flex:1;min-width:58px;border:1px solid var(--line);background:#14113a;color:var(--ink);border-radius:14px;padding:10px 6px;font-weight:800;font-size:15px;cursor:pointer;text-align:center}
+.chip.on{background:linear-gradient(135deg,#7b61ff,#a855f7);border-color:#c4b5fd}
+.row{display:flex;justify-content:space-between;color:var(--dim);font-size:14px;margin:8px 0}.row b{color:var(--ink)}
+.msg{min-height:28px;text-align:center;font-weight:900;font-size:19px;margin:8px 0}
+.win{color:var(--ok)}.lose{color:var(--bad)}
+.wheel{width:220px;height:220px;border-radius:50%;margin:8px auto 12px;position:relative;border:6px solid #0b0925;box-shadow:0 0 30px #ffd16655}
+.wheel::after{content:"";position:absolute;inset:34px;border-radius:50%;background:#1c1850}
+.needle{position:absolute;left:50%;top:50%;width:0;height:0;z-index:2;transition:transform 2.4s cubic-bezier(.12,.7,.1,1)}
+.needle::before{content:"";position:absolute;left:-5px;top:-106px;width:10px;height:36px;background:#fff;border-radius:5px;box-shadow:0 0 10px #fff}
+.wheel .pct{position:absolute;inset:0;display:grid;place-items:center;z-index:3;font-size:30px;font-weight:900}
+.gifts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.gift{border:1px solid var(--line);background:#14113a;border-radius:16px;padding:10px 4px;text-align:center;cursor:pointer;position:relative}
+.gift.on{border-color:var(--gold);box-shadow:0 0 16px #ffd16666;background:#2a2260}
+.gift .e{font-size:38px;filter:drop-shadow(0 4px 6px #0008)}.gift .n{font-size:12px;color:var(--dim)}.gift .v{font-size:13px;font-weight:800}
+.gift .c{position:absolute;top:4px;right:8px;font-size:12px;font-weight:900;color:var(--gold)}
+.sell{margin-top:6px;border:0;border-radius:10px;background:#3a3584;color:#fff;font-size:12px;padding:5px 8px;cursor:pointer}
+.road{position:relative;border-radius:18px;overflow:hidden;margin:6px 0;border:1px solid #ffffff22;background:#1d2340}
+.lane{height:54px;position:relative;display:flex;align-items:center;justify-content:flex-end;padding-right:10px;border-top:2px dashed #ffffff30;background:#2b3358;overflow:hidden}
+.lane.pass{background:#2f5a52}.lane.start{background:linear-gradient(180deg,#e6f0ff,#b9c8f0);border-top:0;color:#1b2a55;font-weight:800;justify-content:center;font-size:13px}
+.tag{background:#0b0925cc;border-radius:12px;padding:3px 9px;font-weight:900;font-size:14px;z-index:2}
+.car{position:absolute;top:10px;font-size:30px;animation:drive linear infinite;left:-50px}
+.car.r{animation-name:driveR;left:auto;right:-50px}
+@keyframes drive{to{left:110%}}@keyframes driveR{to{right:110%}}
+.cowbox{position:absolute;left:14px;bottom:0;width:70px;height:54px;display:flex;align-items:center;justify-content:center;transition:bottom .35s cubic-bezier(.3,1.4,.5,1);z-index:3}
+.cowbox svg{width:66px;filter:drop-shadow(0 4px 4px #0007)}
+.cowbox.hit svg{transform:rotate(90deg) scale(.9);transition:transform .3s}
+.cowbox.hit::after{content:"💥";position:absolute;font-size:38px;top:-4px}
+.steps{display:flex;gap:6px;justify-content:center;margin:4px 0 8px}.steps span{width:30px;height:6px;border-radius:3px;background:#3a3584}.steps .done{background:var(--ok)}.steps .now{background:var(--gold)}
+.lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.tile{aspect-ratio:1;border-radius:18px;border:1px solid var(--line);background:linear-gradient(160deg,#2a2578,#16133f);font-size:34px;display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.tile.dim{opacity:.35;pointer-events:none}.tile.ok{background:#12483a;border-color:var(--ok)}.tile.bad{background:#552031;border-color:var(--bad)}.tile.off{pointer-events:none}
+.case{font-size:100px;text-align:center;margin:6px 0;filter:drop-shadow(0 0 24px #ffd166aa)}
+.case.shake{animation:sh .55s}
+@keyframes sh{20%{transform:rotate(-9deg) scale(1.1)}40%{transform:rotate(9deg) scale(1.1)}60%{transform:rotate(-6deg)}80%{transform:rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){.case.shake,.car{animation:none}.needle{transition:none}}
+.tabs{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:#0b0925f0;border-top:1px solid var(--line)}
+.tabs div{max-width:480px;margin:0 auto;display:flex;gap:6px}
+.tab{flex:1;text-align:center;padding:11px 0;border-radius:14px;font-weight:800;font-size:13px;color:var(--dim);cursor:pointer}.tab.on{background:linear-gradient(135deg,#4f3fd6,#7b61ff);color:#fff}
+.learn p{color:var(--dim);line-height:1.5;font-size:15px;margin:8px 0}.learn b{color:var(--ink)}
+.reset{background:none;border:1px solid var(--line);color:var(--dim);border-radius:12px;padding:8px 12px;font-size:13px;margin-top:12px;cursor:pointer}
 
+#splash{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(90% 60% at 50% 40%,#3a2a9a 0,#0f0c2e 70%);transition:opacity .6s}
+#splash.out{opacity:0;pointer-events:none}
+#splash .moon{width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffbe8,#ffe9a8 45%,#e8b64c);box-shadow:0 0 60px 18px #ffd16688,0 0 140px 50px #7b61ff55;position:relative;animation:rise 1.4s cubic-bezier(.2,.9,.3,1) both,float 3s ease-in-out 1.4s infinite}
+#splash .moon::before,#splash .moon::after{content:"";position:absolute;border-radius:50%;background:#d9a93f55}
+#splash .moon::before{width:36px;height:36px;left:34px;top:92px;box-shadow:inset 3px 3px 6px #b8862c66}
+#splash .moon::after{width:22px;height:22px;left:104px;top:50px}
+#splash .st{position:absolute;inset:0;background-image:radial-gradient(2px 2px at 20% 30%,#fff,transparent),radial-gradient(2px 2px at 75% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 60% 70%,#fff,transparent),radial-gradient(1.5px 1.5px at 30% 80%,#fff,transparent),radial-gradient(2px 2px at 85% 60%,#fff,transparent),radial-gradient(1.5px 1.5px at 10% 55%,#fff,transparent);animation:tw 2s ease-in-out infinite alternate}
+#splash .t{font-weight:900;font-size:38px;letter-spacing:-1px;animation:fade 1s .6s both}#splash .t b{color:var(--gold);text-shadow:0 0 18px #ffd16699}
+#splash .s{color:var(--dim);font-size:14px;animation:fade 1s 1s both}
+@keyframes rise{from{transform:translateY(120px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes float{50%{transform:translateY(-8px)}}@keyframes tw{from{opacity:.4}to{opacity:1}}@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#splash .moon,#splash .st,#splash .t,#splash .s{animation:none}}
+</style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+<div id="splash"><div class="st"></div><div class="moon"></div><div class="t">Moon<b>UP</b></div><div class="s">Нажми, чтобы войти</div></div>
+<div class="app">
+  <div class="top"><div class="logo">Moon<b>UP</b></div><div class="bal">🌕 <span id="bal">0</span></div></div>
+  <p class="demo">Демо: монеты и подарки виртуальные, их нельзя купить или вывести.</p>
+  <div id="view"></div>
+</div>
+<div class="tabs"><div>
+  <div class="tab on" data-t="home">Игры</div>
+  <div class="tab" data-t="case">Кейс</div>
+  <div class="tab" data-t="inv">Подарки</div>
+  <div class="tab" data-t="learn">Как работает</div>
+</div></div>
+<script>
+const RTP = .95;
+const GIFTS = [
+  {e:'🧸',n:'Мишка',v:50},{e:'💝',n:'Сердце',v:100},{e:'🎂',n:'Торт',v:200},{e:'🌹',n:'Роза',v:350},
+  {e:'🏆',n:'Кубок',v:800},{e:'🚀',n:'Ракета',v:1500},{e:'💎',n:'Алмаз',v:4000}
+];
+const CASE_W = [40,28,16,9,4,2,1];
+let bal = 1000, inv = {0:1,1:1}, lastCase = 0;
+try { const s = JSON.parse(localStorage.getItem('mu2') || 'null'); if (s) { bal = s.bal; inv = s.inv; lastCase = s.lastCase; } } catch (e) {}
+const $ = s => document.querySelector(s), view = $('#view');
+const fmt = n => Math.round(n).toLocaleString('ru-RU');
+const save = () => { $('#bal').textContent = fmt(bal); try { localStorage.setItem('mu2', JSON.stringify({bal, inv, lastCase})); } catch (e) {} };
+const setTab = t => document.querySelectorAll('.tab').forEach(e => e.classList.toggle('on', e.dataset.t === t));
+const add = (i, d) => { inv[i] = (inv[i] || 0) + d; if (inv[i] <= 0) delete inv[i]; };
+const chips = (id, vals, cur, fn) => `<div class="chips" id="${id}">` + vals.map(v => `<div class="chip ${v === cur ? 'on' : ''}" data-v="${v}">${fn ? fn(v) : v}</div>`).join('') + '</div>';
+function bindChips(id, cb) {
+  document.querySelectorAll('#' + id + ' .chip').forEach(c => c.onclick = () => {
+    document.querySelectorAll('#' + id + ' .chip').forEach(e => e.classList.remove('on'));
+    c.classList.add('on'); cb(+c.dataset.v);
+  });
+}
+const cowSVG = () => `<svg viewBox="0 0 130 100" xmlns="http://www.w3.org/2000/svg"><defs>
+<linearGradient id="cb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#eef0fb"/><stop offset="1" stop-color="#c9cdea"/></linearGradient>
+<linearGradient id="cp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2f63"/><stop offset="1" stop-color="#14163a"/></linearGradient>
+<radialGradient id="cn" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#ffc2b8"/><stop offset="1" stop-color="#f08f86"/></radialGradient></defs>
+<path d="M18 52 Q4 50 6 34 Q8 26 13 32" stroke="#14163a" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="12" cy="31" r="4.5" fill="#14163a"/>
+<rect x="28" y="66" width="11" height="26" rx="5" fill="#dfe2f7"/><rect x="28" y="85" width="11" height="9" rx="4" fill="#14163a"/>
+<rect x="68" y="66" width="11" height="26" rx="5" fill="#dfe2f7"/><rect x="68" y="85" width="11" height="9" rx="4" fill="#14163a"/>
+<rect x="45" y="68" width="11" height="26" rx="5" fill="url(#cb)"/><rect x="45" y="87" width="11" height="9" rx="4" fill="#14163a"/>
+<rect x="84" y="68" width="11" height="26" rx="5" fill="url(#cb)"/><rect x="84" y="87" width="11" height="9" rx="4" fill="#14163a"/>
+<ellipse cx="58" cy="56" rx="42" ry="26" fill="url(#cb)"/>
+<path d="M30 42 Q42 34 50 44 Q48 58 34 58 Q24 52 30 42Z" fill="url(#cp)"/><path d="M62 36 Q78 32 84 46 Q80 56 66 54 Q56 46 62 36Z" fill="url(#cp)"/><path d="M44 66 Q58 62 66 70 Q56 78 46 74Z" fill="url(#cp)"/>
+<path d="M22 60 Q58 86 96 60 Q60 80 22 60Z" fill="#b9bfe6" opacity=".55"/>
+<path d="M92 30 L96 12 L102 14" stroke="#f6e7b8" stroke-width="5" stroke-linecap="round" fill="none"/>
+<ellipse cx="104" cy="44" rx="20" ry="18" fill="url(#cb)"/><ellipse cx="90" cy="34" rx="9" ry="5" fill="#14163a" transform="rotate(-30 90 34)"/>
+<ellipse cx="116" cy="54" rx="13" ry="10.5" fill="url(#cn)"/><ellipse cx="112" cy="54" rx="2" ry="2.8" fill="#b4574f"/><ellipse cx="120" cy="54" rx="2" ry="2.8" fill="#b4574f"/>
+<circle cx="106" cy="38" r="6" fill="#14163a"/><circle cx="104" cy="36" r="2.4" fill="#fff"/><circle cx="108" cy="40" r="1.1" fill="#fff"/>
+<circle cx="98" cy="46" r="4" fill="#ff9aa8" opacity=".6"/>
+<path d="M86 56 Q104 68 120 60 L118 66 Q102 76 86 62Z" fill="#ffb347"/><path d="M86 56 Q104 68 120 60" stroke="#e08a1a" stroke-width="1.5" fill="none"/></svg>`;
+
+function home() {
+  setTab('home');
+  view.innerHTML = `
+  <div class="banner"><div><h2>Зимний турнир</h2><p>Собери Алмаз и попади в топ (скоро)</p></div><div style="font-size:54px">💎</div></div>
+  <div class="grid">
+    <div class="game g1" data-g="up"><div class="art">🚀</div>Апгрейд<small>Подарок в дороже</small></div>
+    <div class="game g2" data-g="cow"><div class="art" style="font-size:0"><div style="width:100px;margin:0 auto">${cowSVG()}</div></div>Коровка<small>Перейди дорогу</small></div>
+    <div class="game g3" data-g="walk"><div class="art">🦊</div>Лунный переход<small>Не наступи на кратер</small></div>
+    <div class="game g4" data-g="case"><div class="art">🎁</div>Бесплатный кейс<small>Подарок раз в минуту</small></div>
+  </div>
+  <button class="reset" id="rs">Сбросить всё (1 000 монет, 2 подарка)</button>`;
+  document.querySelectorAll('.game').forEach(g => g.onclick = () => ({up, cow, walk, case: caseView})[g.dataset.g]());
+  $('#rs').onclick = () => { bal = 1000; inv = {0:1,1:1}; save(); };
+}
+
+function up() {
+  setTab('home');
+  const owned = () => Object.keys(inv).map(Number).sort((a, b) => a - b);
+  if (!owned().length) { view.innerHTML = `<button class="back" id="bk">← Назад</button><div class="panel"><h3>Апгрейд</h3><p class="msg">Нет подарков. Открой кейс.</p></div>`; $('#bk').onclick = home; return; }
+  let src = owned()[0], tgt = src + 1, busy = false, rot = 0;
+  const chance = () => Math.min(.9, RTP * GIFTS[src].v / GIFTS[tgt].v);
+  const render = () => {
+    if (tgt <= src) tgt = Math.min(src + 1, GIFTS.length - 1);
+    view.innerHTML = `<button class="back" id="bk">← Назад</button>
+    <div class="panel"><h3>Апгрейд</h3>
+    <div class="wheel" id="wh"><div class="needle" id="nd" style="transform:rotate(${rot}deg)"></div><div class="pct" id="pc"></div></div>
+    <div class="msg" id="ms"></div>
+    <div class="row"><span>Твой подарок</span></div>
+    <div class="gifts" id="gs">${owned().map(i => `<div class="gift ${i === src ? 'on' : ''}" data-i="${i}"><span class="c">×${inv[i]}</span><div class="e">${GIFTS[i].e}</div><div class="n">${GIFTS[i].n}</div></div>`).join('')}</div>
+    <div class="row"><span>Хочу получить</span></div>
+    <div class="gifts" id="gt">${GIFTS.map((g, i) => i > src ? `<div class="gift ${i === tgt ? 'on' : ''}" data-i="${i}"><div class="e">${g.e}</div><div class="n">${g.n}</div><div class="v">🌕 ${fmt(g.v)}</div></div>` : '').join('')}</div>
+    <button class="main gold" id="go" style="margin-top:14px">Улучшить</button></div>`;
+    const ch = chance() * 100;
+    $('#wh').style.background = `conic-gradient(#ffd166 0 ${ch * 3.6}deg,#0b0925 ${ch * 3.6}deg 360deg)`;
+    $('#pc').textContent = ch.toFixed(1).replace('.', ',') + '%';
+    $('#bk').onclick = home;
+    document.querySelectorAll('#gs .gift').forEach(e => e.onclick = () => { if (!busy) { src = +e.dataset.i; if (tgt <= src) tgt = src + 1; if (tgt >= GIFTS.length) { tgt = GIFTS.length - 1; } render(); } });
+    document.querySelectorAll('#gt .gift').forEach(e => e.onclick = () => { if (!busy) { tgt = +e.dataset.i; render(); } });
+    if (src >= GIFTS.length - 1) { $('#go').disabled = true; $('#ms').textContent = 'Это самый редкий подарок'; }
+    $('#go').onclick = go;
+  };
+  function go() {
+    if (busy || tgt <= src) return; busy = true;
+    const r = Math.random(), win = r < chance();
+    add(src, -1); save();
+    rot += 360 * 3 + (r * 360 - (rot % 360) + 360) % 360;
+    $('#nd').style.transform = `rotate(${rot}deg)`;
+    setTimeout(() => {
+      if (win) { add(tgt, 1); $('#ms').className = 'msg win'; $('#ms').textContent = 'Получил ' + GIFTS[tgt].e + ' ' + GIFTS[tgt].n + '!'; }
+      else { $('#ms').className = 'msg lose'; $('#ms').textContent = 'Подарок сгорел ' + GIFTS[src].e; }
+      save(); busy = false;
+      setTimeout(() => { if (!owned().length) return up(); if (inv[src] == null) src = owned()[0]; tgt = src + 1; render(); }, 1600);
+    }, 2500);
+  }
+  render();
+}
+
+function cow() {
+  setTab('home');
+  const N = 6, ROW = 54, DIFF = [[.85,'Легко'],[.72,'Средне'],[.6,'Сложно'],[.45,'Хард']];
+  let bet = 50, p = .72, row = 0, on = false;
+  const mAt = k => RTP / Math.pow(p, k);
+  const lanes = () => { let h = ''; for (let i = N; i >= 0; i--) {
+    h += i === 0 ? `<div class="lane start">СТАРТ</div>` :
+      `<div class="lane ${i <= row && on ? 'pass' : ''}"><span class="car ${i % 2 ? 'r' : ''}" style="animation-duration:${2 + (i * 7) % 4}s;animation-delay:-${(i * 3) % 5}s">${['🚗','🚕','🚙','🚌'][i % 4]}</span><span class="tag">×${mAt(i).toFixed(2).replace('.', ',')}</span></div>`; }
+    return h; };
+  view.innerHTML = `<button class="back" id="bk">← Назад</button>
+  <div class="panel"><h3>Коровка</h3>
+    <div class="road" id="rd"><div id="ls">${lanes()}</div><div class="cowbox" id="cw">${cowSVG()}</div></div>
+    <div class="msg" id="ms">Выбери ставку и сложность</div>
+    <div class="row"><span>Ставка</span><b id="bt"></b></div>${chips('cb', [10, 50, 100, 250], 50)}
+    <div class="row"><span>Сложность</span></div>${chips('cd', DIFF.map(d => d[0]), p, v => DIFF.find(d => d[0] === v)[1])}
+    <div class="row"><span>Можно забрать</span><b id="cur">—</b></div>
+    <div class="btns"><button class="main" id="go">Начать</button><button class="main gold" id="co" style="display:none">Забрать</button></div></div>`;
+  const ui = () => {
+    $('#bt').textContent = fmt(bet);
+    $('#ls').innerHTML = lanes();
+    $('#cw').style.bottom = (row * ROW) + 'px';
+    $('#cur').textContent = on && row ? fmt(bet * mAt(row)) : '—';
+    $('#go').textContent = on ? 'Вперёд' : 'Начать'; $('#co').style.display = on && row ? '' : 'none';
+    $('#co').textContent = 'Забрать ' + (on && row ? fmt(bet * mAt(row)) : '');
+  };
+  const end = (m, c) => { on = false; $('#ms').className = 'msg ' + c; $('#ms').textContent = m; ui(); };
+  $('#bk').onclick = home;
+  bindChips('cb', v => { if (!on) { bet = v; ui(); } });
+  bindChips('cd', v => { if (!on) { p = v; ui(); } });
+  $('#co').onclick = () => { if (!on || !row) return; const w = bet * mAt(row); bal += w; save(); end('Забрал +' + fmt(w) + ' 🌕', 'win'); row = 0; ui(); };
+  $('#go').onclick = () => {
+    if (!on) {
+      if (bal < bet) { $('#ms').className = 'msg lose'; $('#ms').textContent = 'Не хватает монет'; return; }
+      bal -= bet; save(); on = true; row = 0; $('#cw').classList.remove('hit'); $('#ms').className = 'msg'; $('#ms').textContent = 'Жми «Вперёд»'; ui(); return;
+    }
+    if (Math.random() < p) {
+      row++; ui();
+      if (row >= N) { const w = bet * mAt(row); bal += w; save(); end('Перешла! +' + fmt(w) + ' 🌕', 'win'); row = 0; }
+      else { $('#ms').className = 'msg win'; $('#ms').textContent = 'Муу! Дальше?'; }
+    } else { $('#cw').classList.add('hit'); end('Сбила машина: −' + fmt(bet), 'lose'); row = 0; $('#cw').style.bottom = '0px'; setTimeout(() => $('#cw') && $('#cw').classList.contains('hit') && ($('#cw').style.bottom = '0px'), 0); }
+  };
+  ui();
+}
+
+function walk() {
+  setTab('home');
+  const STEPS = 5;
+  let bet = 50, row = 0, on = false;
+  const m = k => RTP * Math.pow(1.5, k);
+  view.innerHTML = `<button class="back" id="bk">← Назад</button>
+  <div class="panel"><h3>Лунный переход</h3>
+    <div class="steps" id="st"></div><div class="lanes" id="ln"></div>
+    <div class="msg" id="ms">Выбери ставку и начни</div>
+    <div class="row"><span>Ставка</span><b id="bt"></b></div>${chips('cb', [10, 50, 100, 250], 50)}
+    <div class="row"><span>Можно забрать</span><b id="cur"></b></div>
+    <button class="main" id="go">Начать</button></div>`;
+  const ui = () => {
+    $('#bt').textContent = fmt(bet);
+    $('#cur').textContent = on && row ? fmt(bet * m(row)) + ' (×' + m(row).toFixed(2).replace('.', ',') + ')' : '—';
+    $('#st').innerHTML = Array.from({ length: STEPS }, (_, i) => `<span class="${i < row ? 'done' : i === row && on ? 'now' : ''}"></span>`).join('');
+    $('#go').textContent = on ? (row ? 'Забрать ' + fmt(bet * m(row)) : 'Выбери клетку') : 'Начать';
+    $('#go').disabled = on && !row;
+  };
+  const tiles = () => {
+    $('#ln').innerHTML = [0, 1, 2].map(i => `<div class="tile ${on ? '' : 'dim'}" data-i="${i}">${on ? '❔' : '🌑'}</div>`).join('');
+    document.querySelectorAll('.tile').forEach(t => t.onclick = () => pick(+t.dataset.i));
+  };
+  const end = (msg, cls) => { on = false; $('#ms').className = 'msg ' + cls; $('#ms').textContent = msg; ui(); };
+  function pick(i) {
+    if (!on) return;
+    const b = Math.floor(Math.random() * 3);
+    document.querySelectorAll('.tile').forEach((t, k) => { t.classList.add('off', k === b ? 'bad' : 'ok'); t.textContent = k === b ? '💥' : '✨'; });
+    if (i === b) { end('Кратер! −' + fmt(bet), 'lose'); row = 0; return; }
+    row++;
+    if (row >= STEPS) { bal += bet * m(row); save(); end('Дошёл до Луны! +' + fmt(bet * m(row)), 'win'); row = 0; return; }
+    $('#ms').className = 'msg win'; $('#ms').textContent = 'Вперёд!';
+    setTimeout(() => { if (on) { tiles(); ui(); } }, 650); ui();
+  }
+  $('#bk').onclick = home;
+  bindChips('cb', v => { if (!on) { bet = v; ui(); } });
+  $('#go').onclick = () => {
+    if (on && row) { const w = bet * m(row); bal += w; save(); end('Забрал +' + fmt(w), 'win'); row = 0; return; }
+    if (bal < bet) { $('#ms').className = 'msg lose'; $('#ms').textContent = 'Не хватает монет'; return; }
+    bal -= bet; save(); on = true; row = 0; $('#ms').className = 'msg'; $('#ms').textContent = 'Выбери клетку'; tiles(); ui();
+  };
+  tiles(); ui();
+}
+
+function caseView() {
+  setTab('case');
+  const WAIT = 60000;
+  view.innerHTML = `<div class="panel"><h3>Бесплатный кейс</h3>
+    <div class="case" id="cs">🎁</div><div class="msg" id="ms"></div>
+    <button class="main gold" id="go">Открыть</button>
+    <div class="row" style="justify-content:center"><span id="tm"></span></div></div>`;
+  const tick = () => { const left = lastCase + WAIT - Date.now(); $('#go').disabled = left > 0; $('#tm').textContent = left > 0 ? 'Следующий через ' + Math.ceil(left / 1000) + ' с' : 'Кейс готов'; };
+  const timer = setInterval(() => { if (!$('#tm')) return clearInterval(timer); tick(); }, 500);
+  $('#go').onclick = () => {
+    let r = Math.random() * 100, k = 0;
+    for (let i = 0; i < CASE_W.length; i++) { if (r < CASE_W[i]) { k = i; break; } r -= CASE_W[i]; }
+    lastCase = Date.now(); $('#go').disabled = true;
+    const c = $('#cs'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
+    setTimeout(() => { add(k, 1); save(); c.textContent = GIFTS[k].e; $('#ms').className = 'msg win'; $('#ms').textContent = GIFTS[k].n + ' · 🌕 ' + fmt(GIFTS[k].v); tick(); }, 600);
+  };
+  tick();
+}
+
+function invView() {
+  setTab('inv');
+  const ids = Object.keys(inv).map(Number).sort((a, b) => a - b);
+  view.innerHTML = `<div class="panel"><h3>Мои подарки</h3>` + (ids.length ?
+    `<div class="gifts">${ids.map(i => `<div class="gift"><span class="c">×${inv[i]}</span><div class="e">${GIFTS[i].e}</div><div class="n">${GIFTS[i].n}</div><div class="v">🌕 ${fmt(GIFTS[i].v)}</div><button class="sell" data-i="${i}">Обменять на монеты</button></div>`).join('')}</div>` :
+    '<p class="msg">Пока пусто. Открой кейс.</p>') + '</div>';
+  document.querySelectorAll('.sell').forEach(b => b.onclick = () => { const i = +b.dataset.i; add(i, -1); bal += GIFTS[i].v; save(); invView(); });
+}
+
+function learn() {
+  setTab('learn');
+  view.innerHTML = `<div class="panel learn"><h3>Как это работает</h3>
+  <p><b>Шанс и награда связаны.</b> Шанс в апгрейде = 95% × цена твоего подарка ÷ цена цели. Хочешь в 4 раза дороже, получаешь около 24%.</p>
+  <p><b>Почему 95%, а не 100%.</b> При многих попытках в среднем возвращается около 95%, остальное остаётся у владельца. В настоящих сервисах «отрезают» больше.</p>
+  <p><b>Коровка.</b> Каждая полоса даёт шанс пройти. Чем дальше, тем выше множитель, но тем меньше шанс дойти: ждать «ещё одну полосу» невыгодно.</p>
+  <p><b>Серии удачи ничего не меняют.</b> Каждая попытка независима, «мне должно повезти» не работает.</p>
+  <p><b>Результат должен считать сервер.</b> Здесь всё считается в твоём браузере, и это можно подделать.</p>
+  <p><b>Что цепляет:</b> яркая картинка, бесплатный кейс и «ещё чуть-чуть». В жизни именно это подталкивает вкладывать деньги; здесь это безопасно, потому что денег нет.</p></div>`;
+}
+
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => ({home, case: caseView, inv: invView, learn})[t.dataset.t]());
+const sp=$('#splash');const hideSp=()=>sp.classList.add('out');sp.onclick=hideSp;setTimeout(hideSp,2600);
+try{Telegram.WebApp.ready();Telegram.WebApp.expand();}catch(e){}
+save(); home();
+</script>
+</body>
+</html>
